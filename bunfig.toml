@@ -1,0 +1,10 @@
+[install]
+# Prefer the project's node_modules over global ones
+optional = true
+
+[build]
+target = "node"
+
+[loader]
+".ts" = "ts"
+".tsx" = "tsx"

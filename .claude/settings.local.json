@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /c/xampp/htdocs/claudecode -name *.png -type f -mmin -10)"
+    ]
+  }
+}

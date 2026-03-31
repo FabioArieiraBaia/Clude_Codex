@@ -1,2 +1,15 @@
+node_modules/
+.bun/
+.env
+*.log
+dist/
+build/
+.vscode/
+.idea/
+*.exe
+*.dll
+*.so
+*.dylib
 .DS_Store
-
+*.bat
+!start.bat

@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": false,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "src/*": ["./*"],
+      "react": ["./stubs/react.ts"],
+      "react/compiler-runtime": ["./stubs/react-compiler-runtime.ts"],
+      "zod/v4": ["./stubs/zod-v4.ts"],
+      "scheduler/constants.js": ["./stubs/scheduler-constants.ts"],
+      "color-diff-napi": ["./stubs/color-diff-napi.ts"],
+      "color-diff-node": ["./stubs/color-diff-napi.ts"],
+      "@ant/claude-for-chrome-mcp": ["./stubs/claude-for-chrome-mcp.ts"],
+      "@ant/computer-use-mcp": ["./stubs/computer-use-mcp.ts"],
+      "@ant/computer-use-mcp/*": ["./stubs/computer-use-mcp.ts"],
+      "@ant/computer-use-input": ["./stubs/computer-use-input.ts"],
+      "@ant/computer-use-swift": ["./stubs/computer-use-swift.ts"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"],
+  "exclude": ["node_modules"]
+}
