@@ -6,6 +6,14 @@ export const MODEL_ALIASES = [
   'sonnet[1m]',
   'opus[1m]',
   'opusplan',
+  'qwen-vision',
+  'gemini-fast',
+  'mistral',
+  'qwen-coder',
+  'gemini-search',
+  'perplexity-fast',
+  'openai-fast',
+  'openai',
 ] as const
 export type ModelAlias = (typeof MODEL_ALIASES)[number]
 

@@ -1,7 +1,8 @@
 import chalk from 'chalk'
 import { writeSync } from 'fs'
 import memoize from 'lodash-es/memoize.js'
-import { onExit } from 'signal-exit'
+import signalExit from 'signal-exit'
+const onExit = (signalExit as any).onExit || signalExit
 import type { ExitReason } from 'src/entrypoints/agentSdkTypes.js'
 import {
   getIsInteractive,

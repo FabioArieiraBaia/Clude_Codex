@@ -268,7 +268,28 @@ function getOpusPlanOption(): ModelOption {
 
 // @[MODEL LAUNCH]: Update the model picker lists below to include/reorder options for the new model.
 // Each user tier (ant, Max/Team Premium, Pro/Team Standard/Enterprise, PAYG 1P, PAYG 3P) has its own list.
+function getPollinationsModelOptions(): ModelOption[] {
+  return [
+    { value: 'qwen-vision', label: 'Qwen3 VL Plus', description: 'Advanced Vision and Logic' },
+    { value: 'gemini-fast', label: 'Google Gemini 2.5 Flash Lite', description: 'Fast and efficient' },
+    { value: 'mistral', label: 'Mistral Small 3.2 24B', description: 'Well-balanced model' },
+    { value: 'qwen-coder', label: 'Qwen3 Coder 30B', description: 'Optimized for coding' },
+    { value: 'gemini-search', label: 'Google Gemini 2.5 Flash Lite (Search)', description: 'Real-time search' },
+    { value: 'perplexity-fast', label: 'Perplexity Sonar', description: 'Search-focused engine' },
+    { value: 'openai-fast', label: 'OpenAI GPT-5 Nano', description: 'Ultra-fast GPT model' },
+    { value: 'openai', label: 'OpenAI GPT-5 Mini', description: 'Compact GPT-5 quality' },
+    { value: 'glm', label: 'GLM 4 (Default)', description: 'General Large Model 4' },
+  ]
+}
+
 function getModelOptionsBase(fastMode = false): ModelOption[] {
+  if (process.env.USE_POLLINATIONS === 'true') {
+    return [
+      getDefaultOptionForUser(),
+      ...getPollinationsModelOptions()
+    ]
+  }
+
   if (process.env.USER_TYPE === 'ant') {
     // Build options from antModels config
     const antModelOptions: ModelOption[] = getAntModels().map(m => ({

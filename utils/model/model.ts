@@ -610,6 +610,17 @@ export function getMarketingNameForModel(modelId: string): string | undefined {
     return 'Claude 3.5 Haiku'
   }
 
+  // Pollinations models
+  if (modelId === 'qwen-vision') return 'Qwen3 VL Plus'
+  if (modelId === 'gemini-fast') return 'Google Gemini 2.5 Flash Lite'
+  if (modelId === 'mistral') return 'Mistral Small 3.2 24B'
+  if (modelId === 'qwen-coder') return 'Qwen3 Coder 30B'
+  if (modelId === 'gemini-search') return 'Google Gemini 2.5 Flash Lite (Search)'
+  if (modelId === 'perplexity-fast') return 'Perplexity Sonar'
+  if (modelId === 'openai-fast') return 'OpenAI GPT-5 Nano'
+  if (modelId === 'openai') return 'OpenAI GPT-5 Mini'
+  if (modelId === 'glm') return 'GLM 4 (Default)'
+
   return undefined
 }
 

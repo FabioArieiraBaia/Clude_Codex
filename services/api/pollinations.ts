@@ -149,8 +149,26 @@ export async function* pollinationsStream(
     ...convertedMessages,
   ]
 
+  // Determine which model to use
+  let modelToUse = POLLINATIONS_MODEL
+  const requestedModel = params.model?.toLowerCase()
+  
+  const POLLINATIONS_MODELS = [
+    'qwen-vision', 'gemini-fast', 'mistral', 'qwen-coder', 
+    'gemini-search', 'perplexity-fast', 'openai-fast', 'openai', 'glm'
+  ]
+
+  if (requestedModel && POLLINATIONS_MODELS.includes(requestedModel)) {
+    modelToUse = requestedModel
+  } else if (requestedModel) {
+    // Fallback mapping for Anthropic models if used via /model
+    if (requestedModel.includes('opus')) modelToUse = 'openai'
+    else if (requestedModel.includes('sonnet')) modelToUse = 'gemini-fast'
+    else if (requestedModel.includes('haiku')) modelToUse = 'mistral'
+  }
+
   const body: any = {
-    model: POLLINATIONS_MODEL,
+    model: modelToUse,
     messages: openAIMessages,
     stream: true,
     max_tokens: Math.min(params.max_tokens || 4096, 8192),

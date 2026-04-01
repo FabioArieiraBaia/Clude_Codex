@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 300px;
+      padding: 15px;
+      font-family: Arial, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+    }
+    h2 {
+      margin: 0 0 15px 0;
+      font-size: 16px;
+      color: #4CAF50;
+    }
+    .status {
+      padding: 10px;
+      background: #2a2a2a;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+    .status.connected {
+      border-left: 3px solid #4CAF50;
+    }
+    .status.disconnected {
+      border-left: 3px solid #f44336;
+    }
+    .info {
+      font-size: 12px;
+      color: #888;
+      margin-top: 10px;
+    }
+    .url {
+      font-size: 11px;
+      color: #4CAF50;
+      word-break: break-all;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🤖 Claude Code Control</h2>
+
+  <div id="status" class="status">
+    <div id="status-text">Verificando conexão...</div>
+    <div id="server-url" class="url">localhost:3333</div>
+  </div>
+
+  <div class="info">
+    <strong>Como usar:</strong><br>
+    1. Deixe esta extensão instalada<br>
+    2. Claude enviará comandos automaticamente<br>
+    3. Veja os resultados no chat<br><br>
+    <strong>Comandos suportados:</strong><br>
+    • Navegar para URLs<br>
+    • Clicar em elementos<br>
+    • Digitar em campos<br>
+    • Screenshots<br>
+    • Rolar páginas
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
