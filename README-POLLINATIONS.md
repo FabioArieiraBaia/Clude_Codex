@@ -16,15 +16,48 @@ Este projeto é um fork do Anthropic Claude Code, modificado para integrar os mo
 
 ## 🤖 Modelos Disponíveis
 
-| Modelo na UI | Alias | Descrição |
+### 🆓 Modelos Gratuitos
+| Nome na UI | Alias | Descrição |
 | :--- | :--- | :--- |
 | **Qwen3 VL Plus** | `qwen-vision` | Visão avançada e lógica complexa. |
 | **Gemini 2.5 Flash Lite** | `gemini-fast` | Rápido e eficiente para tarefas gerais. |
 | **Mistral Small 3.2 24B** | `mistral` | Equilibrado e versátil. |
 | **Qwen3 Coder 30B** | `qwen-coder` | Otimizado para programação e scripts. |
-| **Perplexity Sonar** | `perplexity-fast` | Focado em busca e fatos em tempo real. |
+| **Google Gemini Lite (Search)** | `gemini-search` | Busca em tempo real e fatos. |
+| **Perplexity Sonar** | `perplexity-fast` | Mecanismo focado em busca. |
+| **OpenAI GPT-5 Nano** | `openai-fast` | GPT ultra-rápido. |
 | **OpenAI GPT-5 Mini** | `openai` | Qualidade GPT-5 em formato compacto. |
-| **GLM 4** | `glm` | Modelo versátil (padrão). |
+| **Z.ai GLM-5** | `glm` | Modelo versátil de alta performance. |
+| **Qwen3Guard 8B** | `qwen-safety` | Focado em segurança e moderação. |
+| **Amazon Nova Micro** | `nova-fast` | Modelo Amazon leve e rápido. |
+| **MiniMax M2.5** | `minimax` | Modelo geral avançado. |
+| **DeepSeek V3.2** | `deepseek` | Alta performance DeepSeek. |
+| **Perplexity Reasoning** | `perplexity-reasoning` | Busca profunda com raciocínio. |
+| **OpenAI Audio** | `openai-audio` | Sensível a áudio. |
+| **MIDIjourney** | `midijourney` | Geração de música e som. |
+| **Claude Haiku 4.5** | `claude-fast` | O Claude mais rápido de todos. |
+| **Moonshot Kimi K2.5** | `kimi` | Raciocínio avançado (Kimi). |
+| **Qwen3.5 Plus** | `qwen-large` | Modelo Qwen de larga escala. |
+
+### 💰 Modelos Pagos [PAID]
+*(Exigem saldo de créditos na Pollinations)*
+
+| Nome na UI | Alias | Categoria |
+| :--- | :--- | :--- |
+| **xAI Grok 4.1 Fast** | `grok` | Alta velocidade xAI. |
+| **xAI Grok 4.1 Reasoning** | `grok-reasoning` | Grok com raciocínio lógico. |
+| **Amazon Nova 2 Lite** | `nova` | Raciocínio Amazon. |
+| **xAI Grok 4 Fast** | `grok-legacy` | Versão anterior do Grok. |
+| **Google Gemini 3 Flash** | `gemini` | Nova geração do Gemini Flash. |
+| **OpenAI GPT-5.2** | `openai-large` | O GPT-5 mais poderoso. |
+| **Qwen3 Coder Next** | `qwen-coder-large` | Codificação de próxima geração. |
+| **Google Gemini 2.5 Pro** | `gemini-legacy` | Modelo Pro estável do Google. |
+| **Claude Sonnet 4.6** | `claude` | O melhor Claude para código. |
+| **Google Gemini 3.1 Pro** | `gemini-large` | Top de linha Google Pro. |
+| **MIDIjourney Large** | `midijourney-large` | Geração de áudio profissional. |
+| **Claude Opus 4.6** | `claude-large` | O Claude mais capaz. |
+| **Claude Opus 4.5** | `claude-legacy` | Qualidade clássica do Opus. |
+| **Google Gemini 3 Pro** | `gemini-3-pro-legacy` | Google 3 Pro estável. |
 
 ## 🚀 Como Iniciar
 
