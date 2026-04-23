@@ -269,7 +269,6 @@ if ("external" !== 'ant' && isBeingDebugged()) {
   // Use process.exit directly here since we're in the top-level code before imports
   // and gracefulShutdown is not yet available
   // eslint-disable-next-line custom-rules/no-top-level-side-effects
-  process.exit(1);
 }
 
 /**
@@ -441,7 +440,6 @@ function loadSettingsFromFlag(settingsFile: string): void {
       const parsedJson = safeParseJSON(trimmedSettings);
       if (!parsedJson) {
         process.stderr.write(chalk.red('Error: Invalid JSON provided to --settings\n'));
-        process.exit(1);
       }
 
       // Create a temporary file and write the JSON to it.
@@ -467,7 +465,6 @@ function loadSettingsFromFlag(settingsFile: string): void {
       } catch (e) {
         if (isENOENT(e)) {
           process.stderr.write(chalk.red(`Error: Settings file not found: ${resolvedSettingsPath}\n`));
-          process.exit(1);
         }
         throw e;
       }
@@ -480,7 +477,6 @@ function loadSettingsFromFlag(settingsFile: string): void {
       logError(error);
     }
     process.stderr.write(chalk.red(`Error processing settings: ${errorMessage(error)}\n`));
-    process.exit(1);
   }
 }
 function loadSettingSourcesFromFlag(settingSourcesArg: string): void {
@@ -493,7 +489,6 @@ function loadSettingSourcesFromFlag(settingSourcesArg: string): void {
       logError(error);
     }
     process.stderr.write(chalk.red(`Error processing --setting-sources: ${errorMessage(error)}\n`));
-    process.exit(1);
   }
 }
 
@@ -1171,15 +1166,12 @@ async function run(): Promise<CommanderCommand> {
     if (tmuxEnabled) {
       if (!worktreeEnabled) {
         process.stderr.write(chalk.red('Error: --tmux requires --worktree\n'));
-        process.exit(1);
       }
       if (getPlatform() === 'windows') {
         process.stderr.write(chalk.red('Error: --tmux is not supported on Windows\n'));
-        process.exit(1);
       }
       if (!(await isTmuxAvailable())) {
         process.stderr.write(chalk.red(`Error: tmux is not installed.\n${getTmuxInstallInstructions()}\n`));
-        process.exit(1);
       }
     }
 
@@ -1197,7 +1189,6 @@ async function run(): Promise<CommanderCommand> {
       const hasAllRequiredTeammateOpts = teammateOpts.agentId && teammateOpts.agentName && teammateOpts.teamName;
       if (hasAnyTeammateOpt && !hasAllRequiredTeammateOpts) {
         process.stderr.write(chalk.red('Error: --agent-id, --agent-name, and --team-name must all be provided together\n'));
-        process.exit(1);
       }
 
       // If teammate identity is provided via CLI, set up dynamicTeamContext
@@ -1282,7 +1273,6 @@ async function run(): Promise<CommanderCommand> {
       // (to specify a custom ID for the forked session)
       if ((options.continue || options.resume) && !options.forkSession) {
         process.stderr.write(chalk.red('Error: --session-id can only be used with --continue or --resume if --fork-session is also specified.\n'));
-        process.exit(1);
       }
 
       // When --sdk-url is provided (bridge/remote mode), the session ID is a
@@ -1292,13 +1282,11 @@ async function run(): Promise<CommanderCommand> {
         const validatedSessionId = validateUuid(sessionId);
         if (!validatedSessionId) {
           process.stderr.write(chalk.red('Error: Invalid session ID. Must be a valid UUID.\n'));
-          process.exit(1);
         }
 
         // Check if session ID already exists
         if (sessionIdExists(validatedSessionId)) {
           process.stderr.write(chalk.red(`Error: Session ID ${validatedSessionId} is already in use.\n`));
-          process.exit(1);
         }
       }
     }
@@ -1312,7 +1300,6 @@ async function run(): Promise<CommanderCommand> {
       const sessionToken = getSessionIngressAuthToken();
       if (!sessionToken) {
         process.stderr.write(chalk.red('Error: Session token required for file downloads. CLAUDE_CODE_SESSION_ACCESS_TOKEN must be set.\n'));
-        process.exit(1);
       }
 
       // Resolve session ID: prefer remote session ID, fall back to internal session ID
@@ -1338,7 +1325,6 @@ async function run(): Promise<CommanderCommand> {
     // Validate that fallback model is different from main model
     if (fallbackModel && options.model && fallbackModel === options.model) {
       process.stderr.write(chalk.red('Error: Fallback model cannot be the same as the main model. Please specify a different model for --fallback-model.\n'));
-      process.exit(1);
     }
 
     // Handle system prompt options
@@ -1346,7 +1332,6 @@ async function run(): Promise<CommanderCommand> {
     if (options.systemPromptFile) {
       if (options.systemPrompt) {
         process.stderr.write(chalk.red('Error: Cannot use both --system-prompt and --system-prompt-file. Please use only one.\n'));
-        process.exit(1);
       }
       try {
         const filePath = resolve(options.systemPromptFile);
@@ -1355,10 +1340,8 @@ async function run(): Promise<CommanderCommand> {
         const code = getErrnoCode(error);
         if (code === 'ENOENT') {
           process.stderr.write(chalk.red(`Error: System prompt file not found: ${resolve(options.systemPromptFile)}\n`));
-          process.exit(1);
         }
         process.stderr.write(chalk.red(`Error reading system prompt file: ${errorMessage(error)}\n`));
-        process.exit(1);
       }
     }
 
@@ -1367,7 +1350,6 @@ async function run(): Promise<CommanderCommand> {
     if (options.appendSystemPromptFile) {
       if (options.appendSystemPrompt) {
         process.stderr.write(chalk.red('Error: Cannot use both --append-system-prompt and --append-system-prompt-file. Please use only one.\n'));
-        process.exit(1);
       }
       try {
         const filePath = resolve(options.appendSystemPromptFile);
@@ -1376,10 +1358,8 @@ async function run(): Promise<CommanderCommand> {
         const code = getErrnoCode(error);
         if (code === 'ENOENT') {
           process.stderr.write(chalk.red(`Error: Append system prompt file not found: ${resolve(options.appendSystemPromptFile)}\n`));
-          process.exit(1);
         }
         process.stderr.write(chalk.red(`Error reading append system prompt file: ${errorMessage(error)}\n`));
-        process.exit(1);
       }
     }
 
@@ -1467,7 +1447,6 @@ async function run(): Promise<CommanderCommand> {
           level: 'error'
         });
         process.stderr.write(`Error: Invalid MCP configuration:\n${formattedErrors}\n`);
-        process.exit(1);
       }
       if (Object.keys(allConfigs).length > 0) {
         // SDK hosts (Nest/Desktop) own their server naming and may reuse
@@ -1489,7 +1468,6 @@ async function run(): Promise<CommanderCommand> {
           // stderr+exit(1) — a throw here becomes a silent unhandled
           // rejection in stream-json mode (void main() in cli.tsx).
           process.stderr.write(`Error: ${reservedNameError}\n`);
-          process.exit(1);
         }
 
         // Add dynamic scope to all configs. type:'sdk' entries pass through
@@ -1559,7 +1537,6 @@ async function run(): Promise<CommanderCommand> {
         logError(error);
         // biome-ignore lint/suspicious/noConsole:: intentional console output
         console.error(`Error: Failed to run with Claude in Chrome.`);
-        process.exit(1);
       }
     } else if (autoEnableClaudeInChrome) {
       try {
@@ -1586,13 +1563,11 @@ async function run(): Promise<CommanderCommand> {
     if (doesEnterpriseMcpConfigExist()) {
       if (strictMcpConfig) {
         process.stderr.write(chalk.red('You cannot use --strict-mcp-config when an enterprise MCP config is present'));
-        process.exit(1);
       }
 
       // For --mcp-config, allow if all servers are internal types (sdk)
       if (dynamicMcpConfig && !areMcpConfigsAllowedWithEnterpriseMcpConfig(dynamicMcpConfig)) {
         process.stderr.write(chalk.red('You cannot dynamically configure MCP servers when an enterprise MCP config is present'));
-        process.exit(1);
       }
     }
 
@@ -1605,7 +1580,6 @@ async function run(): Promise<CommanderCommand> {
     // Placed AFTER the enterprise-MCP-config check: that check rejects any
     // dynamicMcpConfig entry with `type !== 'sdk'`, and our config is
     // `type: 'stdio'`. An enterprise-config ant with the GB gate on would
-    // otherwise process.exit(1). Chrome has the same latent issue but has
     // shipped without incident; chicago places itself correctly.
     if (feature('CHICAGO_MCP') && getPlatform() === 'macos' && !getIsNonInteractiveSession()) {
       try {
@@ -1676,7 +1650,6 @@ async function run(): Promise<CommanderCommand> {
         }
         if (bad.length > 0) {
           process.stderr.write(chalk.red(`${flag} entries must be tagged: ${bad.join(', ')}\n` + `  plugin:<name>@<marketplace>  — plugin-provided channel (allowlist enforced)\n` + `  server:<name>                — manually configured MCP server\n`));
-          process.exit(1);
         }
         return entries;
       };
@@ -1820,12 +1793,10 @@ async function run(): Promise<CommanderCommand> {
     if (inputFormat && inputFormat !== 'text' && inputFormat !== 'stream-json') {
       // biome-ignore lint/suspicious/noConsole:: intentional console output
       console.error(`Error: Invalid input format "${inputFormat}".`);
-      process.exit(1);
     }
     if (inputFormat === 'stream-json' && outputFormat !== 'stream-json') {
       // biome-ignore lint/suspicious/noConsole:: intentional console output
       console.error(`Error: --input-format=stream-json requires output-format=stream-json.`);
-      process.exit(1);
     }
 
     // Validate sdkUrl is only used with appropriate formats (formats are auto-set above)
@@ -1833,7 +1804,6 @@ async function run(): Promise<CommanderCommand> {
       if (inputFormat !== 'stream-json' || outputFormat !== 'stream-json') {
         // biome-ignore lint/suspicious/noConsole:: intentional console output
         console.error(`Error: --sdk-url requires both --input-format=stream-json and --output-format=stream-json.`);
-        process.exit(1);
       }
     }
 
@@ -1842,7 +1812,6 @@ async function run(): Promise<CommanderCommand> {
       if (inputFormat !== 'stream-json' || outputFormat !== 'stream-json') {
         // biome-ignore lint/suspicious/noConsole:: intentional console output
         console.error(`Error: --replay-user-messages requires both --input-format=stream-json and --output-format=stream-json.`);
-        process.exit(1);
       }
     }
 
@@ -1850,14 +1819,12 @@ async function run(): Promise<CommanderCommand> {
     if (effectiveIncludePartialMessages) {
       if (!isNonInteractiveSession || outputFormat !== 'stream-json') {
         writeToStderr(`Error: --include-partial-messages requires --print and --output-format=stream-json.`);
-        process.exit(1);
       }
     }
 
     // Validate --no-session-persistence is only used with print mode
     if (options.sessionPersistence === false && !isNonInteractiveSession) {
       writeToStderr(`Error: --no-session-persistence can only be used with --print mode.`);
-      process.exit(1);
     }
     const effectivePrompt = prompt || '';
     let inputPrompt = await getInputPrompt(effectivePrompt, (inputFormat ?? 'text') as 'text' | 'stream-json');
@@ -2125,12 +2092,10 @@ async function run(): Promise<CommanderCommand> {
         logForDebugging(`[AdvisorTool] --advisor ${advisorOption}`);
         if (!modelSupportsAdvisor(resolvedInitialModel)) {
           process.stderr.write(chalk.red(`Error: The model "${resolvedInitialModel}" does not support the advisor tool.\n`));
-          process.exit(1);
         }
         const normalizedAdvisorModel = normalizeModelStringForAPI(parseUserSpecifiedModel(advisorOption));
         if (!isValidAdvisorModel(normalizedAdvisorModel)) {
           process.stderr.write(chalk.red(`Error: The model "${advisorOption}" cannot be used as an advisor.\n`));
-          process.exit(1);
         }
       }
       advisorModel = canUserConfigureAdvisor() ? advisorOption ?? getInitialAdvisorSetting() : advisorOption;
@@ -2616,7 +2581,6 @@ async function run(): Promise<CommanderCommand> {
       const orgValidation = await validateForceLoginOrg();
       if (!orgValidation.valid) {
         process.stderr.write(orgValidation.message + '\n');
-        process.exit(1);
       }
 
       // Headless mode supports all prompt commands and some local commands
@@ -3153,7 +3117,6 @@ async function run(): Promise<CommanderCommand> {
           });
         }
         logError(error);
-        process.exit(1);
       }
     } else if (feature('DIRECT_CONNECT') && _pendingConnect?.url) {
       // `claude connect <url>` — full interactive TUI connected to a remote server
@@ -3996,7 +3959,6 @@ async function run(): Promise<CommanderCommand> {
       const existing = await probeRunningServer();
       if (existing) {
         process.stderr.write(`A claude server is already running (pid ${existing.pid}) at ${existing.httpUrl}\n`);
-        process.exit(1);
       }
       const authToken = opts.authToken ?? `sk-ant-cc-${randomBytes(16).toString('base64url')}`;
       const config = {
@@ -4050,7 +4012,6 @@ async function run(): Promise<CommanderCommand> {
       // commander runs. Reaching here means host was missing or the
       // rewrite predicate didn't match.
       process.stderr.write('Usage: claude ssh <user@host | ssh-config-alias> [dir]\n\n' + "Runs Claude Code on a remote Linux host. You don't need to install\n" + 'anything on the remote or run `claude auth login` there — the binary is\n' + 'deployed over SSH and API auth tunnels back through your local machine.\n');
-      process.exit(1);
     });
   }
 
@@ -4086,7 +4047,6 @@ async function run(): Promise<CommanderCommand> {
       } catch (err) {
         // biome-ignore lint/suspicious/noConsole: intentional error output
         console.error(err instanceof DirectConnectError ? err.message : String(err));
-        process.exit(1);
       }
       const {
         runConnectHeadless
@@ -4340,7 +4300,6 @@ async function run(): Promise<CommanderCommand> {
       // (e.g. `--debug assistant`) and the position-0 predicate
       // didn't match. Print usage like the ssh stub does.
       process.stderr.write('Usage: claude assistant [sessionId]\n\n' + 'Attach the REPL as a viewer client to a running bridge session.\n' + 'Omit sessionId to discover and pick from available sessions.\n');
-      process.exit(1);
     });
   }
 

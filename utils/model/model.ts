@@ -644,6 +644,9 @@ export function getMarketingNameForModel(modelId: string): string | undefined {
   if (modelId === 'claude-large') return 'Anthropic Claude Opus 4.6'
   if (modelId === 'claude-legacy') return 'Anthropic Claude Opus 4.5'
   if (modelId === 'gemini-3-pro-legacy') return 'Google Gemini 3 Pro'
+  if (modelId === 'ollama') return 'Ollama (Local)'
+  if (modelId === 'lm-studio') return 'LM Studio (Local)'
+  if (modelId === 'local-model') return 'Local Model (Custom)'
 
   return undefined
 }

@@ -1,78 +1,51 @@
-// Background Service Worker - Versão 2.0 Limpa
-console.log('🚀 Claude Control v2.0 - Carregado');
+// Background Service Worker - Versão 2.6 - Corrigido erro de URL undefined
+console.log('🚀 Claude Control v2.6');
 
 let connected = false;
 
-// Verificar comandos a cada segundo
-setInterval(async () => {
+chrome.alarms.create('pollCommands', { periodInMinutes: 0.01 });
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === 'pollCommands') {
+    await pollCommand();
+  }
+});
+
+pollCommand();
+
+async function pollCommand() {
   try {
-    const response = await fetch('http://localhost:3333/get-command');
+    const response = await fetch('http://localhost:3333/get-command', {
+      method: 'GET',
+      cache: 'no-cache'
+    });
 
     if (response.ok) {
       const data = await response.json();
 
       if (data.command) {
-        console.log('🎯 Comando:', data.command);
+        console.log('🎯 Comando recebido:', data.command);
         await executeCommand(data.command);
       }
 
       if (!connected) {
         connected = true;
         console.log('✅ Conectado ao servidor');
+        await sendResponse({ success: true, message: 'Extensão conectada v2.6' });
       }
     }
   } catch (error) {
     if (connected) {
       connected = false;
-      console.log('❌ Desconectado');
+      console.error('❌ Desconectado');
     }
-  }
-}, 1000);
-
-async function executeCommand(cmd) {
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
-    if (!tab) {
-      await sendResponse({ error: 'Nenhuma aba ativa' });
-      return;
-    }
-
-    // Verificar se não é página do Chrome
-    if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
-      await sendResponse({ error: 'Cannot access a chrome:// URL' });
-      return;
-    }
-
-    const result = await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: executeInPage,
-      args: [cmd]
-    });
-
-    await sendResponse(result[0].result);
-
-  } catch (error) {
-    await sendResponse({ error: error.message });
-  }
-}
-
-async function sendResponse(data) {
-  try {
-    await fetch('http://localhost:3333/response', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-  } catch (error) {
-    console.error('Erro ao enviar resposta:', error);
   }
 }
 
 function executeInPage(cmd) {
-  const command = cmd.toLowerCase().trim();
-
   try {
+    const command = cmd.toLowerCase().trim();
+
     // Navegar
     if (command.startsWith('vá para') || command.startsWith('va para') || command.startsWith('abra')) {
       const url = cmd.replace(/^(vá para |va para |abra )/i, '').trim();
@@ -85,15 +58,19 @@ function executeInPage(cmd) {
     if (command.startsWith('clique') || command.startsWith('clica')) {
       const elemento = cmd.replace(/^(clique em |clique |clica em |clica )/i, '').trim();
 
-      const elementos = Array.from(document.querySelectorAll('button, a, input[type="button"], input[type="submit"], [role="button"]'));
-      const el = elementos.find(e =>
-        e.textContent.toLowerCase().includes(elemento.toLowerCase()) ||
-        e.value?.toLowerCase().includes(elemento.toLowerCase()) ||
-        e.getAttribute('aria-label')?.toLowerCase().includes(elemento.toLowerCase())
-      );
-
+      let el = document.querySelector('[aria-label="' + elemento + '"]');
       if (el) {
         el.click();
+        return { success: true, message: `Clicou em: ${elemento}` };
+      }
+
+      const buttons = Array.from(document.querySelectorAll('button, [role="button"]'));
+      const found = buttons.find(b =>
+        b.textContent.toLowerCase().includes(elemento.toLowerCase()) ||
+        b.getAttribute('aria-label')?.toLowerCase().includes(elemento.toLowerCase())
+      );
+      if (found) {
+        found.click();
         return { success: true, message: `Clicou em: ${elemento}` };
       }
 
@@ -104,11 +81,20 @@ function executeInPage(cmd) {
     if (command.startsWith('digite') || command.startsWith('escreva')) {
       const texto = cmd.replace(/^(digite |escreva )/i, '').trim();
 
-      let el = document.activeElement;
-      if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) {
-        el = document.querySelector('input:not([type="hidden"]), textarea');
+      let el = document.querySelector('[data-testid="tweetTextarea_0"]') ||
+               document.querySelector('[role="textbox"][contenteditable="true"]') ||
+               document.querySelector('[role="textbox"]');
+
+      if (el) {
+        el.focus();
+        el.textContent = texto;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        document.execCommand('insertText', false, texto);
+        return { success: true, message: `Digitou: "${texto}"` };
       }
 
+      el = document.querySelector('textarea') || document.querySelector('input[type="text"]');
       if (el) {
         el.focus();
         el.value = texto;
@@ -119,14 +105,7 @@ function executeInPage(cmd) {
       return { success: false, message: 'Campo não encontrado' };
     }
 
-    // Rolar
-    if (command.includes('role') || command.includes('scroll')) {
-      const qtd = parseInt(command.match(/\d+/)?.[0] || 500);
-      window.scrollBy(0, qtd);
-      return { success: true, message: `Rolou ${qtd}px` };
-    }
-
-    // URL
+    // URL atual
     if (command === 'url' || command.includes('onde estou')) {
       return { success: true, message: `URL: ${window.location.href}` };
     }
@@ -137,11 +116,52 @@ function executeInPage(cmd) {
       return { success: true, message: 'Voltou' };
     }
 
-    return { success: false, message: 'Comando não reconhecido' };
+    return { success: false, message: 'Comando não reconhecido: ' + cmd };
 
   } catch (error) {
     return { success: false, message: `Erro: ${error.message}` };
   }
 }
 
-console.log('✅ Extensão v2.0 pronta');
+async function executeCommand(cmd) {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+    if (!tab) {
+      await sendResponse({ success: false, message: 'Nenhuma aba ativa' });
+      return;
+    }
+
+    // Corrigido: verificar se tab.url existe
+    if (tab.url && (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://'))) {
+      await sendResponse({ success: false, message: 'Cannot access chrome:// URL' });
+      return;
+    }
+
+    const result = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: executeInPage,
+      args: [cmd]
+    });
+
+    const response = result[0]?.result || { success: false, message: 'Sem resultado' };
+    await sendResponse(response);
+
+  } catch (error) {
+    await sendResponse({ success: false, message: `Erro: ${error.message}` });
+  }
+}
+
+async function sendResponse(data) {
+  try {
+    await fetch('http://localhost:3333/response', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  } catch (error) {
+    console.error('❌ Erro ao enviar resposta:', error);
+  }
+}
+
+console.log('✅ Extensão v2.6 pronta');

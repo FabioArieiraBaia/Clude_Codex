@@ -1,30 +1,34 @@
-// Popup Script - Interface da extensão
+// Popup Script v2.2 - Interface da extensão corrigida
 
 document.addEventListener('DOMContentLoaded', () => {
   const statusDiv = document.getElementById('status');
   const statusText = document.getElementById('status-text');
-  const serverUrl = document.getElementById('server-url');
 
   // Verificar status do servidor
   async function checkStatus() {
     try {
-      const response = await fetch('http://localhost:3333/status');
+      const response = await fetch('http://localhost:3333/status', {
+        cache: 'no-cache'
+      });
 
       if (response.ok) {
+        const data = await response.json();
         statusDiv.className = 'status connected';
-        statusText.textContent = '✅ Conectado ao Claude';
+        statusText.textContent = '✅ Conectado (v2.2)';
+        console.log('✅ Status OK:', data);
       } else {
-        throw new Error();
+        throw new Error('Servidor não respondeu');
       }
     } catch (error) {
       statusDiv.className = 'status disconnected';
       statusText.textContent = '❌ Servidor offline';
+      console.error('❌ Erro de conexão:', error);
     }
   }
 
   // Verificar status inicial
   checkStatus();
 
-  // Verificar a cada 5 segundos
-  setInterval(checkStatus, 5000);
+  // Verificar a cada 3 segundos
+  setInterval(checkStatus, 3000);
 });

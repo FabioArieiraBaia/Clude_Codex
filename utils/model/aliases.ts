@@ -39,6 +39,9 @@ export const MODEL_ALIASES = [
   'claude-large',
   'claude-legacy',
   'gemini-3-pro-legacy',
+  'ollama',
+  'lm-studio',
+  'local',
 ] as const
 export type ModelAlias = (typeof MODEL_ALIASES)[number]
 

@@ -109,6 +109,7 @@ const autoModeStateModule = feature('TRANSCRIPT_CLASSIFIER')
 import { feature } from 'bun:bundle'
 import type { ClientOptions } from '@anthropic-ai/sdk'
 import { isPollinationsEnabled, pollinationsStream } from './pollinations.js'
+import { isLocalModelEnabled, localModelStream } from './localModel.js'
 import {
   APIConnectionTimeoutError,
   APIError,
@@ -1776,10 +1777,25 @@ async function* queryModel(
 
   try {
     // ── Pollinations AI bypass ──────────────────────────────────────────
-    // When USE_POLLINATIONS=true, skip the Anthropic SDK entirely and
-    // stream from the Pollinations OpenAI-compatible API. The adapter
-    // emits Anthropic-format events so the downstream loop works as-is.
-    if (isPollinationsEnabled()) {
+    // ── Local Model path (Ollama / LM Studio) ────────────────────────────
+    // Check this FIRST so that selecting a local model alias always routes
+    // to the local adapter, even when Pollinations is also enabled.
+    if (isLocalModelEnabled(options.model)) {
+      queryCheckpoint('query_local_model_start')
+      const params = paramsFromContext({ model: options.model, thinkingConfig })
+      captureAPIRequest(params, options.querySource)
+      maxOutputTokens = params.max_tokens
+      start = Date.now()
+      attemptStartTimes.push(start)
+
+      const localGen = localModelStream(params)
+      stream = {
+        [Symbol.asyncIterator]() { return localGen },
+        controller: new AbortController(),
+      } as any
+      streamRequestId = 'local-' + randomUUID()
+      queryCheckpoint('query_local_model_stream_started')
+    } else if (isPollinationsEnabled()) {
       queryCheckpoint('query_pollinations_start')
       const params = paramsFromContext({ model: options.model, thinkingConfig })
       captureAPIRequest(params, options.querySource)
@@ -1852,7 +1868,7 @@ async function* queryModel(
         model: options.model,
         fallbackModel: options.fallbackModel,
         thinkingConfig,
-        ...(isFastModeEnabled() ? { fastMode: isFastMode } : false),
+        ...(isFastModeEnabled() ? { fastMode: isFastModeRequest } : {}),
         signal,
         querySource: options.querySource,
       },

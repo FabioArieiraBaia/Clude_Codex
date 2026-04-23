@@ -1,7 +1,12 @@
 {
   "permissions": {
     "allow": [
-      "Bash(find /c/xampp/htdocs/claudecode -name *.png -type f -mmin -10)"
+      "Bash(find /c/xampp/htdocs/claudecode -name *.png -type f -mmin -10)",
+      "Bash(start:*)",
+      "Bash(npm run:*)",
+      "Bash(curl -s \"http://localhost/lotear/api/loteamentos/10/lotes\")",
+      "Bash(curl:*)",
+      "Bash(dir:*)"
     ]
   }
 }

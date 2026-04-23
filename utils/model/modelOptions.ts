@@ -306,7 +306,49 @@ function getPollinationsModelOptions(): ModelOption[] {
   ]
 }
 
+// ── Local Model Discovery ───────────────────────────────────────────
+// Cache for dynamically discovered local models
+let cachedLocalModels: ModelOption[] | null = null
+
+export async function refreshLocalModels(): Promise<void> {
+  const { fetchLocalModels } = await import('../../services/api/localModel.js')
+  const models = await fetchLocalModels()
+  if (models.length > 0) {
+    cachedLocalModels = models.map(m => ({
+      value: m.id as any,
+      label: `${m.name} (Local)`,
+      description: `Local model: ${m.id}`,
+    }))
+  }
+}
+
+// Kick off discovery at import time (best-effort, non-blocking)
+if (process.env.USE_LOCAL_MODEL === 'true') {
+  refreshLocalModels().catch(() => {})
+}
+
+function getLocalModelOptions(): ModelOption[] {
+  // If we discovered models from the server, use those
+  if (cachedLocalModels && cachedLocalModels.length > 0) {
+    return cachedLocalModels
+  }
+  // Fallback: static entries for when the server is not reachable
+  return [
+    { value: 'ollama' as any, label: 'Ollama (Local)', description: 'Connect to your local Ollama server' },
+    { value: 'lm-studio' as any, label: 'LM Studio (Local)', description: 'Connect to your local LM Studio server' },
+    { value: 'local' as any, label: 'Local Model (Custom)', description: 'Use a custom local model ID' },
+  ]
+}
+
 function getModelOptionsBase(fastMode = false): ModelOption[] {
+  if (process.env.USE_LOCAL_MODEL === 'true') {
+    return [
+      getDefaultOptionForUser(),
+      ...getLocalModelOptions(),
+      ...getPollinationsModelOptions()
+    ]
+  }
+
   if (process.env.USE_POLLINATIONS === 'true') {
     return [
       getDefaultOptionForUser(),
