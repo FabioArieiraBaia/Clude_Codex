@@ -53,6 +53,8 @@ No Windows, também é possível iniciar em modo local com:
 
 TypeScript + Bun · Anthropic SDK · Model Context Protocol (MCP) · React (componentes de UI do CLI)
 
+## 🎥 Aprenda no YouTube / Dicas de IA para ganhar dinheiro — incluindo trabalho humano treinando IA — no meu canal [Ganhar Dinheiro com IA](https://www.youtube.com/@GanharDinheirocomIA-t3n). Um vídeo por dia, mostrando a tela.
+
 ## Contato
 
 - https://fabioarieira.com · fabio@fabioarieira.com
